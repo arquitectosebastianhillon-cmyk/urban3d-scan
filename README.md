@@ -18,3 +18,6 @@ Dark graphite and mint native UI, project thumbnails, guided creation, AR-only a
 
 ## V0.3 Live Digitization Preview (experimental)
 Continuous ARCore depth unprojection using texture-to-image coordinate mapping, camera intrinsics and pose. Session-local voxel map (15 mm objects / 50 mm spaces, max 60000 points). Camera, mixed overlay and orbitable point-only modes. Green is display color, not validated confidence or coverage. Background points may be included. No percentage of coverage, mesh, RGB colors, measurements or alignment of separate sessions yet. Finalizing saves an ASCII PLY per session in project ZIP; XYZ in meters. Depth mapping and accuracy require physical validation. Back up all ZIPs before changing APK; persistent signing and import remain pending.
+
+## V0.3.1
+User-confirmed horizontal ARCore anchor; anchor-local XYZ and Y=0 grid; fixed rectangular ROI and below-base filter; bounded single-worker depth integration, immutable render snapshots, three sampling profiles. Session PLY and base JSON exported locally. Not a mesh, no validated accuracy, no cross-session alignment. Signing and import remain pending.
