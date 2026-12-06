@@ -24,3 +24,6 @@ User-confirmed horizontal ARCore anchor; anchor-local XYZ and Y=0 grid; fixed re
 
 ## V0.3.2 diagnostic hotfix
 Normalized image coordinate conversion, depth/ROI counters, visible acquisition errors, separate grid shader branch, warning on empty geometry. No mesh yet. Runtime cause of reported empty cloud not confirmed without exported scan.
+
+## V0.3.3 Local surface prototype
+Reject repeated and timestamp-mismatched depth (experimental 500 ms threshold; warning after 2 s without fresh depth). Incremental per-frame neighboring depth-grid triangulation in anchor coordinates on existing geometry worker, voxel-key face deduplication, discontinuity and area filters, max 40000 faces. Toggle surface/points in live preview and export open OBJ alongside PLY. Not TSDF, no watertight mesh, no RGB textures, confidence filtering or accuracy validation yet. Signing/import pending. Test with fresh capture and export; old repeated maps cannot be reliably meshed.
