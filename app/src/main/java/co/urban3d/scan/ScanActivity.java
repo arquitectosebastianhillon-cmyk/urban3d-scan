@@ -39,7 +39,7 @@ public class ScanActivity extends Activity implements GLSurfaceView.Renderer {
  private boolean depthEnabled=false;
  private LiveCloud cloud; private boolean smallObject; private volatile int mode=1; private volatile float yaw=35,pitch=25,zoom=1; private long lastCloud=0,lastGrowth=0; private volatile int cloudCount=0; private float touchX,touchY;
  private FloatBuffer buffer(float[] a){FloatBuffer b=ByteBuffer.allocateDirect(a.length*4).order(ByteOrder.nativeOrder()).asFloatBuffer();b.put(a).rewind();return b;}
- @Override public void onCreate(Bundle b){super.onCreate(b);Ui.bars(this);
+ @Override public void onCreate(Bundle savedState){super.onCreate(savedState);Ui.bars(this);
  String id=getIntent().getStringExtra("project");
  if(id==null||!id.matches("[a-fA-F0-9-]{36}")){finish();return;}
  project=new File(new File(getFilesDir(),"projects"),id);if(!project.isDirectory()){finish();return;}
