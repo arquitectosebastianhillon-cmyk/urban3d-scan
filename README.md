@@ -15,3 +15,6 @@ ARCore camera CPU images, pose quaternion XYZ in session-local meters, camera in
 
 ## V0.2.1 UX/UI
 Dark graphite and mint native UI, project thumbnails, guided creation, AR-only acquisition (manual shutter and automatic movement mode within same AR session), gallery and ZIP export. Existing JPEG projects remain readable. No simulated coverage, no reconstruction or metric measurements. Debug signing and ZIP restoration are not yet resolved; back up before installing.
+
+## V0.3 Live Digitization Preview (experimental)
+Continuous ARCore depth unprojection using texture-to-image coordinate mapping, camera intrinsics and pose. Session-local voxel map (15 mm objects / 50 mm spaces, max 60000 points). Camera, mixed overlay and orbitable point-only modes. Green is display color, not validated confidence or coverage. Background points may be included. No percentage of coverage, mesh, RGB colors, measurements or alignment of separate sessions yet. Finalizing saves an ASCII PLY per session in project ZIP; XYZ in meters. Depth mapping and accuracy require physical validation. Back up all ZIPs before changing APK; persistent signing and import remain pending.
