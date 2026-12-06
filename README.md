@@ -12,3 +12,6 @@ No subir fotografías, datos de clientes ni credenciales al repositorio público
 
 ## V0.2 experimental
 ARCore camera CPU images, pose quaternion XYZ in session-local meters, camera intrinsics, optional depth uint16 millimeters little endian, manual or movement-triggered capture, gallery. Separate AR session IDs; no cross-session alignment, no metric accuracy guarantee, no 3D reconstruction. Export projects before upgrading: CI debug signing keys can differ between builds. If Android rejects update, uninstall only after exporting; restoration is not yet implemented.
+
+## V0.2.1 UX/UI
+Dark graphite and mint native UI, project thumbnails, guided creation, AR-only acquisition (manual shutter and automatic movement mode within same AR session), gallery and ZIP export. Existing JPEG projects remain readable. No simulated coverage, no reconstruction or metric measurements. Debug signing and ZIP restoration are not yet resolved; back up before installing.

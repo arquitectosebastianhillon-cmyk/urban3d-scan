@@ -21,7 +21,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 public class ScanActivity extends Activity implements GLSurfaceView.Renderer {
  private GLSurfaceView gl;
- private TextView status;
+ private TextView status, counter, guidance; private Button endButton; private volatile boolean ending=false;
  private volatile Session session;
  private boolean installRequested=false, resumed=false;
  private volatile boolean auto=false;
@@ -38,28 +38,30 @@ public class ScanActivity extends Activity implements GLSurfaceView.Renderer {
  private volatile String error="";
  private boolean depthEnabled=false;
  private FloatBuffer buffer(float[] a){FloatBuffer b=ByteBuffer.allocateDirect(a.length*4).order(ByteOrder.nativeOrder()).asFloatBuffer();b.put(a).rewind();return b;}
- @Override public void onCreate(Bundle b){super.onCreate(b);
+ @Override public void onCreate(Bundle b){super.onCreate(b);Ui.bars(this);
  String id=getIntent().getStringExtra("project");
  if(id==null||!id.matches("[a-fA-F0-9-]{36}")){finish();return;}
  project=new File(new File(getFilesDir(),"projects"),id);if(!project.isDirectory()){finish();return;}
  sessionId=UUID.randomUUID().toString();
- LinearLayout layout=new LinearLayout(this);layout.setOrientation(1);layout.setBackgroundColor(Color.BLACK);
- status=new TextView(this);status.setTextColor(Color.WHITE);status.setPadding(16,16,16,16);status.setText("URBAN3D / ESCANEO AR");layout.addView(status);
- gl=new GLSurfaceView(this);gl.setEGLContextClientVersion(2);gl.setPreserveEGLContextOnPause(true);gl.setRenderer(this);layout.addView(gl,new LinearLayout.LayoutParams(-1,0,1));
- Button capture=new Button(this);capture.setText("Capturar ahora");capture.setOnClickListener(v->manual.set(true));layout.addView(capture);
- Switch toggle=new Switch(this);toggle.setText("Captura automática por movimiento");toggle.setTextColor(Color.WHITE);toggle.setOnCheckedChangeListener((v,c)->auto=c);layout.addView(toggle);
- Button end=new Button(this);end.setText("Finalizar escaneo");end.setOnClickListener(v->finish());layout.addView(end);setContentView(layout);
+ LinearLayout layout=Ui.column(this);layout.setBackgroundColor(Ui.BG);
+ LinearLayout header=Ui.column(this);header.setPadding(20,12,20,12);header.addView(Ui.text(this,"URBAN3D / ESCANEO AR",15,Ui.MINT,true));status=Ui.text(this,"Inicializando seguimiento…",14,Ui.MUTED,false);header.addView(status);layout.addView(header);
+ FrameLayout viewport=new FrameLayout(this);gl=new GLSurfaceView(this);gl.setEGLContextClientVersion(2);gl.setPreserveEGLContextOnPause(true);gl.setRenderer(this);viewport.addView(gl,new FrameLayout.LayoutParams(-1,-1));View reticle=new View(this){@Override protected void onDraw(Canvas c){Paint p=new Paint(3);p.setColor(Ui.MINT);p.setStrokeWidth(Ui.dp(ScanActivity.this,2));float x=getWidth()/2f,y=getHeight()/2f,r=Ui.dp(ScanActivity.this,16);c.drawLine(x-r,y,x+r,y,p);c.drawLine(x,y-r,x,y+r,p);}};viewport.addView(reticle,new FrameLayout.LayoutParams(-1,-1));layout.addView(viewport,new LinearLayout.LayoutParams(-1,0,1));
+ LinearLayout controls=Ui.column(this);controls.setPadding(20,12,20,12);counter=Ui.text(this,"0 capturas en esta sesión",22,Ui.WHITE,true);controls.addView(counter);guidance=Ui.text(this,"Mueve despacio el teléfono para iniciar.",14,Ui.MUTED,false);Ui.add(this,controls,guidance);
+ Switch toggle=new Switch(this);toggle.setText("Captura automática");toggle.setTextColor(Ui.WHITE);toggle.setChecked(false);toggle.setOnCheckedChangeListener((v,c)->{auto=c;if(c)manual.set(false);});Ui.add(this,controls,toggle);
+ Ui.add(this,controls,Ui.button(this,"Capturar dentro del escaneo",true,()->{if(!ending)manual.set(true);}));endButton=Ui.button(this,"Finalizar escaneo",false,this::finishSafely);Ui.add(this,controls,endButton);layout.addView(controls);setContentView(layout);
  }
  @Override protected void onResume(){super.onResume();startSession();}
  private void startSession(){if(gl==null||resumed)return;
  if(checkSelfPermission(Manifest.permission.CAMERA)!=PackageManager.PERMISSION_GRANTED){requestPermissions(new String[]{Manifest.permission.CAMERA},1);return;}
  try{if(session==null){if(ArCoreApk.getInstance().requestInstall(this,!installRequested)==ArCoreApk.InstallStatus.INSTALL_REQUESTED){installRequested=true;return;}session=new Session(this);Config c=new Config(session);depthEnabled=session.isDepthModeSupported(Config.DepthMode.AUTOMATIC);if(depthEnabled)c.setDepthMode(Config.DepthMode.AUTOMATIC);c.setFocusMode(Config.FocusMode.AUTO);session.configure(c);}
  session.resume();resumed=true;gl.onResume();
- }catch(Exception e){status.setText("ARCore no disponible: "+e.getClass().getSimpleName()+". Usa la cámara convencional.");}
+ }catch(Exception e){status.setText("ARCore no disponible: "+e.getClass().getSimpleName()+". Comprueba Servicios de Google Play para RA y vuelve a intentarlo.");}
  }
  @Override public void onRequestPermissionsResult(int r,String[] p,int[] g){super.onRequestPermissionsResult(r,p,g);if(r==1&&g.length>0&&g[0]==PackageManager.PERMISSION_GRANTED)startSession();else if(status!=null)status.setText("Permiso de cámara necesario.");}
  @Override protected void onPause(){if(resumed){gl.onPause();if(session!=null)session.pause();resumed=false;}super.onPause();}
  @Override protected void onDestroy(){if(session!=null){session.close();session=null;}writer.shutdown();super.onDestroy();}
+ private void finishSafely(){ending=true;auto=false;manual.set(false);endButton.setEnabled(false);endButton.setText("Guardando…");gl.queueEvent(()->writer.execute(()->runOnUiThread(()->{if(!isFinishing())finish();})));if(!resumed)finish();}
+ @Override public void onBackPressed(){finishSafely();}
  private int shader(int type,String src){int s=GLES20.glCreateShader(type);GLES20.glShaderSource(s,src);GLES20.glCompileShader(s);return s;}
  @Override public void onSurfaceCreated(GL10 ignored,EGLConfig c){GLES20.glClearColor(0,0,0,1);int[] t=new int[1];GLES20.glGenTextures(1,t,0);texture=t[0];GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES,texture);GLES20.glTexParameteri(GLES11Ext.GL_TEXTURE_EXTERNAL_OES,GLES20.GL_TEXTURE_MIN_FILTER,GLES20.GL_LINEAR);GLES20.glTexParameteri(GLES11Ext.GL_TEXTURE_EXTERNAL_OES,GLES20.GL_TEXTURE_MAG_FILTER,GLES20.GL_LINEAR);GLES20.glTexParameteri(GLES11Ext.GL_TEXTURE_EXTERNAL_OES,GLES20.GL_TEXTURE_WRAP_S,GLES20.GL_CLAMP_TO_EDGE);GLES20.glTexParameteri(GLES11Ext.GL_TEXTURE_EXTERNAL_OES,GLES20.GL_TEXTURE_WRAP_T,GLES20.GL_CLAMP_TO_EDGE);
  program=GLES20.glCreateProgram();GLES20.glAttachShader(program,shader(GLES20.GL_VERTEX_SHADER,"attribute vec2 a;attribute vec2 b;varying vec2 t;void main(){gl_Position=vec4(a,0.,1.);t=b;}"));GLES20.glAttachShader(program,shader(GLES20.GL_FRAGMENT_SHADER,"#extension GL_OES_EGL_image_external : require\nprecision mediump float;uniform samplerExternalOES s;varying vec2 t;void main(){gl_FragColor=texture2D(s,t);}"));GLES20.glLinkProgram(program);position=GLES20.glGetAttribLocation(program,"a");uv=GLES20.glGetAttribLocation(program,"b");sampler=GLES20.glGetUniformLocation(program,"s");vertices=buffer(new float[]{-1,-1,1,-1,-1,1,1,1});texCoords=buffer(new float[8]);geometryDirty=true;}
@@ -69,8 +71,8 @@ public class ScanActivity extends Activity implements GLSurfaceView.Renderer {
  if(f.getTimestamp()==0)return;
  GLES20.glUseProgram(program);GLES20.glActiveTexture(GLES20.GL_TEXTURE0);GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES,texture);GLES20.glUniform1i(sampler,0);vertices.rewind();texCoords.rewind();GLES20.glVertexAttribPointer(position,2,GLES20.GL_FLOAT,false,0,vertices);GLES20.glVertexAttribPointer(uv,2,GLES20.GL_FLOAT,false,0,texCoords);GLES20.glEnableVertexAttribArray(position);GLES20.glEnableVertexAttribArray(uv);GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP,0,4);GLES20.glDisableVertexAttribArray(position);GLES20.glDisableVertexAttribArray(uv);
  com.google.ar.core.Camera camera=f.getCamera();boolean tracking=camera.getTrackingState()==TrackingState.TRACKING;long now=android.os.SystemClock.elapsedRealtime();Pose pose=camera.getPose();
- if(tracking&&!busy.get()&&(manual.get()||(auto&&now-lastTime>900&&moved(pose)))){if(record(f,camera,pose)){manual.set(false);lastTime=now;lastPose=pose;}}
- if(now-lastUi>300){lastUi=now;String msg="URBAN3D / AR · "+count+" capturas\n"+(tracking?"Seguimiento activo":"Buscando seguimiento: mueve despacio")+" · Profundidad "+(depthEnabled?"compatible":"no disponible")+(error.isEmpty()?"":"\n"+error);runOnUiThread(()->status.setText(msg));}
+ if(!ending&&tracking&&!busy.get()&&(manual.get()||(auto&&now-lastTime>900&&moved(pose)))){if(record(f,camera,pose)){manual.set(false);lastTime=now;lastPose=pose;}}
+ if(now-lastUi>300){lastUi=now;String msg="URBAN3D / AR · "+count+" capturas\n"+(tracking?"Seguimiento activo":"Buscando seguimiento: mueve despacio")+" · Profundidad "+(depthEnabled?"compatible":"no disponible")+(error.isEmpty()?"":"\n"+error);runOnUiThread(()->{status.setText((tracking?"Seguimiento activo":"Buscando seguimiento")+" · Profundidad "+(depthEnabled?"compatible":"no disponible"));status.setTextColor(tracking?Ui.MINT:Ui.AMBER);counter.setText(count+" capturas en esta sesión");guidance.setText(!error.isEmpty()?error:busy.get()?"Guardando captura…":tracking?(auto?"Rodea el objeto lentamente":"Pulsa capturar cuando tengas una nueva vista"):"Mueve el teléfono lentamente");});}
  }catch(Exception e){error=e.getClass().getSimpleName();}
  }
  private boolean moved(Pose p){if(lastPose==null)return true;float[] a=p.getTranslation(),b=lastPose.getTranslation(),q=p.getRotationQuaternion(),r=lastPose.getRotationQuaternion();double d=0,dot=0;for(int i=0;i<3;i++)d+=(a[i]-b[i])*(a[i]-b[i]);for(int i=0;i<4;i++)dot+=q[i]*r[i];return d>=0.0064||Math.abs(dot)<Math.cos(Math.toRadians(6));}
