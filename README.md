@@ -21,3 +21,6 @@ Continuous ARCore depth unprojection using texture-to-image coordinate mapping, 
 
 ## V0.3.1
 User-confirmed horizontal ARCore anchor; anchor-local XYZ and Y=0 grid; fixed rectangular ROI and below-base filter; bounded single-worker depth integration, immutable render snapshots, three sampling profiles. Session PLY and base JSON exported locally. Not a mesh, no validated accuracy, no cross-session alignment. Signing and import remain pending.
+
+## V0.3.2 diagnostic hotfix
+Normalized image coordinate conversion, depth/ROI counters, visible acquisition errors, separate grid shader branch, warning on empty geometry. No mesh yet. Runtime cause of reported empty cloud not confirmed without exported scan.
