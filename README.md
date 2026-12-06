@@ -30,3 +30,6 @@ Reject repeated and timestamp-mismatched depth (experimental 500 ms threshold; w
 
 ## V0.4.0 Studio
 Offline persistent viewer for app-generated ASCII PLY and triangular OBJ, touch orbit, pinch zoom, orthographic front/side/top/3D views, grid toggle and fit. Original geometry unchanged. ZIP restoration creates a fresh project ID and validates flat filenames, allowed extensions, size and duplicates. Supports app export format only. Mesh edits, RGB materials, metric calibration and permanent signing remain pending. Back up before installing.
+
+## V0.4.1 Studio editing
+Numeric XYZ crop (whole triangles only); local spatial welding (default 5 mm); duplicate and degenerate face rejection; connected components threshold relative to largest (default 50% intensity means 5% of largest face count); boundary-preserving two-pass Laplacian smoothing; radius-neighbor filter for PLY (no smoothing). One-step undo, original comparison, unique edited OBJ/PLY copies in project ZIP. CPU worker, original never overwritten. No hole closure, calibration or RGB preservation for edited copies. Runtime validation pending.
