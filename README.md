@@ -9,3 +9,6 @@ Crear proyecto Maqueta 1:100, referencia 100 mm; capturar 5 fotos con solape; ce
 
 ## Privacidad
 No subir fotografías, datos de clientes ni credenciales al repositorio público. Los datos permanecen en el almacenamiento privado de la app hasta compartirlos.
+
+## V0.2 experimental
+ARCore camera CPU images, pose quaternion XYZ in session-local meters, camera intrinsics, optional depth uint16 millimeters little endian, manual or movement-triggered capture, gallery. Separate AR session IDs; no cross-session alignment, no metric accuracy guarantee, no 3D reconstruction. Export projects before upgrading: CI debug signing keys can differ between builds. If Android rejects update, uninstall only after exporting; restoration is not yet implemented.
