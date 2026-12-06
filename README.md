@@ -27,3 +27,6 @@ Normalized image coordinate conversion, depth/ROI counters, visible acquisition 
 
 ## V0.3.3 Local surface prototype
 Reject repeated and timestamp-mismatched depth (experimental 500 ms threshold; warning after 2 s without fresh depth). Incremental per-frame neighboring depth-grid triangulation in anchor coordinates on existing geometry worker, voxel-key face deduplication, discontinuity and area filters, max 40000 faces. Toggle surface/points in live preview and export open OBJ alongside PLY. Not TSDF, no watertight mesh, no RGB textures, confidence filtering or accuracy validation yet. Signing/import pending. Test with fresh capture and export; old repeated maps cannot be reliably meshed.
+
+## V0.4.0 Studio
+Offline persistent viewer for app-generated ASCII PLY and triangular OBJ, touch orbit, pinch zoom, orthographic front/side/top/3D views, grid toggle and fit. Original geometry unchanged. ZIP restoration creates a fresh project ID and validates flat filenames, allowed extensions, size and duplicates. Supports app export format only. Mesh edits, RGB materials, metric calibration and permanent signing remain pending. Back up before installing.

@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
  <uses-permission android:name="android.permission.CAMERA"/><uses-feature android:name="android.hardware.camera.ar" android:required="false"/><application android:label="URBAN3D Scan" android:icon="@drawable/ic_scan" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false">
- <meta-data android:name="com.google.ar.core" android:value="optional"/><activity android:name=".ScanActivity" android:exported="false" android:screenOrientation="portrait"/><activity android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
+ <meta-data android:name="com.google.ar.core" android:value="optional"/><activity android:name=".StudioActivity" android:exported="false" android:screenOrientation="portrait"/><activity android:name=".ScanActivity" android:exported="false" android:screenOrientation="portrait"/><activity android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
  <provider android:name="androidx.core.content.FileProvider" android:authorities="co.urban3d.scan.files" android:exported="false" android:grantUriPermissions="true"><meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/paths"/></provider>
  </application>
 </manifest>
