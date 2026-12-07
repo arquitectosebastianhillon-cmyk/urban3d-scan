@@ -33,3 +33,6 @@ Offline persistent viewer for app-generated ASCII PLY and triangular OBJ, touch 
 
 ## V0.4.1 Studio editing
 Numeric XYZ crop (whole triangles only); local spatial welding (default 5 mm); duplicate and degenerate face rejection; connected components threshold relative to largest (default 50% intensity means 5% of largest face count); boundary-preserving two-pass Laplacian smoothing; radius-neighbor filter for PLY (no smoothing). One-step undo, original comparison, unique edited OBJ/PLY copies in project ZIP. CPU worker, original never overwritten. No hole closure, calibration or RGB preservation for edited copies. Runtime validation pending.
+
+## V0.4.2 RGB reconstruction
+Raw depth + matching confidence >=153, new frame timestamps, synchronized CPU YUV image samples converted to RGB. Weighted position and color fusion per voxel (5 mm Maqueta / 25 mm building), shared face voxel references, experimental depth grid triangulation. Detail profile default. RGB PLY and extended vertex-color OBJ; Studio RGB mode. Original files immutable; legacy crop/clean copies currently discard colors with explicit warning. Not TSDF or texture atlas; sparse raw depth may reduce faces. Runtime validation required.
