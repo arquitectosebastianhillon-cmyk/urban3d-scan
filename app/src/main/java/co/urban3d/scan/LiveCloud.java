@@ -22,26 +22,26 @@ final class LiveCloud {
  float voxelSize(){return voxel;}
  private long key(float x,float y,float z){long a=(long)Math.floor(x/voxel),b=(long)Math.floor(y/voxel),c=(long)Math.floor(z/voxel);return ((a&0x1fffffL)<<42)|((b&0x1fffffL)<<21)|(c&0x1fffffL);}
  static final class Sample {
- final int w,h,step; final short[] depth; final byte[] confidence; final int[] rgb; final float[] xy,fl,pp; final Pose relative; final float radius,height;
+ final int w,h,step; final short[] depth; int[] aiPixels; int aiW,aiH; int[] aiIndex; final byte[] confidence; final int[] rgb; final float[] xy,fl,pp; final Pose relative; final float radius,height;
  Sample(int w,int h,int step,short[] d,byte[] confidence,int[] rgb,float[] xy,float[] fl,float[] pp,Pose relative,float radius,float height){this.w=w;this.h=h;this.step=step;depth=d;this.confidence=confidence;this.rgb=rgb;this.xy=xy;this.fl=fl;this.pp=pp;this.relative=relative;this.radius=radius;this.height=height;}
  }
  private static int clamp(int x){return Math.max(0,Math.min(255,x));}
  private static int rgb(Image im,int x,int y){Image.Plane[] p=im.getPlanes();int[] v=new int[3];for(int i=0;i<3;i++){int xx=i==0?x:x/2,yy=i==0?y:y/2;ByteBuffer buf=p[i].getBuffer();int off=buf.position()+yy*p[i].getRowStride()+xx*p[i].getPixelStride();if(off>=buf.limit())return -1;v[i]=buf.get(off)&255;}int l=Math.max(0,v[0]-16),u=v[1]-128,t=v[2]-128;return (clamp((298*l+409*t+128)>>8)<<16)|(clamp((298*l-100*u-208*t+128)>>8)<<8)|clamp((298*l+516*u+128)>>8);}
- Sample sample(Frame frame,com.google.ar.core.Camera camera,Pose base,boolean small,float radius,float height,int step){
+ Sample sample(Frame frame,com.google.ar.core.Camera camera,Pose base,boolean small,float radius,float height,int step,boolean aiEnabled){
  try(Image depth=frame.acquireRawDepthImage16Bits();Image conf=frame.acquireRawDepthConfidenceImage();Image image=frame.acquireCameraImage()){
  long now=android.os.SystemClock.elapsedRealtime(),stamp=depth.getTimestamp();if(stamp<=0||stamp!=frame.getTimestamp()||stamp==lastDepth||Math.abs(image.getTimestamp()-frame.getTimestamp())>50000000L){stale=freshAt==0||now-freshAt>2000;if(stale)diagnostic="Esperando profundidad RGB nueva";return null;}
  int w=depth.getWidth(),h=depth.getHeight();if(w<2||h<2||conf.getWidth()!=w||conf.getHeight()!=h||conf.getTimestamp()!=stamp)return null;
  float[] uv={0,0,1,0,0,1,1,1},xy=new float[8];frame.transformCoordinates2d(Coordinates2d.TEXTURE_NORMALIZED,uv,Coordinates2d.IMAGE_NORMALIZED,xy);
  CameraIntrinsics k=camera.getImageIntrinsics();float[] fl=k.getFocalLength(),pp=k.getPrincipalPoint();int[] dims=k.getImageDimensions();for(int i=0;i<8;i+=2){xy[i]*=dims[0];xy[i+1]*=dims[1];}if(fl[0]<=0||fl[1]<=0)return null;
- Image.Plane plane=depth.getPlanes()[0],cp=conf.getPlanes()[0];ByteBuffer db=plane.getBuffer().order(ByteOrder.LITTLE_ENDIAN),cb=cp.getBuffer();short[] d=new short[w*h];byte[] q=new byte[w*h];int[] colors=new int[w*h];
- for(int y=0;y<h;y+=step)for(int x=0;x<w;x+=step){int i=y*w+x,off=db.position()+y*plane.getRowStride()+x*plane.getPixelStride(),co=cb.position()+y*cp.getRowStride()+x*cp.getPixelStride();if(off+1>=db.limit()||co>=cb.limit())continue;int confidence=cb.get(co)&255;if(confidence<153)continue;float u=(x+.5f)/w,v=(y+.5f)/h;float ix=(1-v)*(xy[0]+u*(xy[2]-xy[0]))+v*(xy[4]+u*(xy[6]-xy[4])),iy=(1-v)*(xy[1]+u*(xy[3]-xy[1]))+v*(xy[5]+u*(xy[7]-xy[5]));int px=(int)(ix*image.getWidth()/dims[0]),py=(int)(iy*image.getHeight()/dims[1]);if(px<0||py<0||px>=image.getWidth()||py>=image.getHeight())continue;int col=rgb(image,px,py);if(col<0)continue;d[i]=db.getShort(off);q[i]=(byte)confidence;colors[i]=col;}
- lastDepth=stamp;freshAt=now;stale=false;freshFrames++;return new Sample(w,h,step,d,q,colors,xy,fl,pp,base.inverse().compose(camera.getPose()),radius,height);
+ Image.Plane plane=depth.getPlanes()[0],cp=conf.getPlanes()[0];ByteBuffer db=plane.getBuffer().order(ByteOrder.LITTLE_ENDIAN),cb=cp.getBuffer();short[] d=new short[w*h];byte[] q=new byte[w*h];int[] colors=new int[w*h];int aw=160,ah=Math.max(1,aw*image.getHeight()/image.getWidth());int[] ap=aiEnabled?new int[aw*ah]:null,aiIndex=aiEnabled?new int[w*h]:null;if(aiEnabled){Arrays.fill(aiIndex,-1);for(int yy=0;yy<ah;yy++)for(int xx=0;xx<aw;xx++){int col=rgb(image,Math.min(image.getWidth()-1,xx*image.getWidth()/aw),Math.min(image.getHeight()-1,yy*image.getHeight()/ah));ap[yy*aw+xx]=0xff000000|Math.max(0,col);}}
+ for(int y=0;y<h;y+=step)for(int x=0;x<w;x+=step){int i=y*w+x,off=db.position()+y*plane.getRowStride()+x*plane.getPixelStride(),co=cb.position()+y*cp.getRowStride()+x*cp.getPixelStride();if(off+1>=db.limit()||co>=cb.limit())continue;int confidence=cb.get(co)&255;if(confidence<153)continue;float u=(x+.5f)/w,v=(y+.5f)/h;float ix=(1-v)*(xy[0]+u*(xy[2]-xy[0]))+v*(xy[4]+u*(xy[6]-xy[4])),iy=(1-v)*(xy[1]+u*(xy[3]-xy[1]))+v*(xy[5]+u*(xy[7]-xy[5]));int px=(int)(ix*image.getWidth()/dims[0]),py=(int)(iy*image.getHeight()/dims[1]);if(px<0||py<0||px>=image.getWidth()||py>=image.getHeight())continue;int col=rgb(image,px,py);if(col<0)continue;d[i]=db.getShort(off);q[i]=(byte)confidence;colors[i]=col;if(aiEnabled)aiIndex[i]=Math.min(ah-1,py*ah/image.getHeight())*aw+Math.min(aw-1,px*aw/image.getWidth());}
+ lastDepth=stamp;freshAt=now;stale=false;freshFrames++;Sample sample=new Sample(w,h,step,d,q,colors,xy,fl,pp,base.inverse().compose(camera.getPose()),radius,height);sample.aiPixels=ap;sample.aiW=aw;sample.aiH=ah;sample.aiIndex=aiIndex;return sample;
  }catch(com.google.ar.core.exceptions.NotYetAvailableException e){stale=freshAt==0||android.os.SystemClock.elapsedRealtime()-freshAt>2000;diagnostic="Esperando profundidad y RGB";return null;}catch(Exception e){diagnostic="Error RGB: "+e.getClass().getSimpleName();return null;}
  }
- int integrate(Sample s){
+ int integrate(Sample s,boolean[] mask){
  int added=0,valid=0,accepted=0;float[][] framePoints=new float[s.w*s.h][];float[] local=new float[3],world=new float[3];int w=s.w,h=s.h;
  for(int y=0;y<h;y+=s.step)for(int x=0;x<w;x+=s.step){
- float z=(s.depth[y*w+x]&65535)*0.001f;if(z<0.2f||z>8f)continue;valid++;
+ if(mask!=null&&(s.aiIndex[y*w+x]<0||!mask[s.aiIndex[y*w+x]]))continue;float z=(s.depth[y*w+x]&65535)*0.001f;if(z<0.2f||z>8f)continue;valid++;
  float u=(x+.5f)/w,v=(y+.5f)/h;float[] xy=s.xy;
  float ix=(1-v)*(xy[0]+u*(xy[2]-xy[0]))+v*(xy[4]+u*(xy[6]-xy[4]));
  float iy=(1-v)*(xy[1]+u*(xy[3]-xy[1]))+v*(xy[5]+u*(xy[7]-xy[5]));

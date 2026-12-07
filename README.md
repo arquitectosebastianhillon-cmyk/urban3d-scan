@@ -36,3 +36,6 @@ Numeric XYZ crop (whole triangles only); local spatial welding (default 5 mm); d
 
 ## V0.4.2 RGB reconstruction
 Raw depth + matching confidence >=153, new frame timestamps, synchronized CPU YUV image samples converted to RGB. Weighted position and color fusion per voxel (5 mm Maqueta / 25 mm building), shared face voxel references, experimental depth grid triangulation. Detail profile default. RGB PLY and extended vertex-color OBJ; Studio RGB mode. Original files immutable; legacy crop/clean copies currently discard colors with explicit warning. Not TSDF or texture atlas; sparse raw depth may reduce faces. Runtime validation required.
+
+## V0.4.3 AI Object Selection
+MediaPipe Tasks Vision 0.10.14 and legacy MagicTouch TFLite bundled at CI build, offline CPU inference. Tap in camera view maps to CPU image normalized coordinates; same-frame downsampled RGB segmentation at 0.75 threshold gates raw depth before voxel integration. Target interval 500ms. Experimental foreground centroid tracking with area/seed checks, not robust object identity tracking; reselect on loss. AI enabled by default, non-AI mode available before accumulation. Original files unchanged. No mask overlay yet; device validation pending.

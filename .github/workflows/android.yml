@@ -23,9 +23,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Bundle MagicTouch model
+        run: |
+          mkdir -p app/src/main/assets
+          curl --fail --location --retry 3 'https://storage.googleapis.com/mediapipe-models/interactive_segmenter/magic_touch/float32/1/magic_touch.tflite' -o app/src/main/assets/magic_touch.tflite
+          test -s app/src/main/assets/magic_touch.tflite
       - run: gradle :app:assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: URBAN3D-Scan-v0.4.2
+          name: URBAN3D-Scan-v0.4.3
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
