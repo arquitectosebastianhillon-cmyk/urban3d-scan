@@ -39,3 +39,6 @@ Raw depth + matching confidence >=153, new frame timestamps, synchronized CPU YU
 
 ## V0.4.3 AI Object Selection
 MediaPipe Tasks Vision 0.10.14 and legacy MagicTouch TFLite bundled at CI build, offline CPU inference. Tap in camera view maps to CPU image normalized coordinates; same-frame downsampled RGB segmentation at 0.75 threshold gates raw depth before voxel integration. Target interval 500ms. Experimental foreground centroid tracking with area/seed checks, not robust object identity tracking; reselect on loss. AI enabled by default, non-AI mode available before accumulation. Original files unchanged. No mask overlay yet; device validation pending.
+
+## V0.4.4 Stability
+Photo acquisition prioritized independently of base/AI, including untracked photos explicitly flagged without pose; RGB buffer stride handling; Raw Depth age tolerance 500ms and duplicate rejection, confidence matching tolerance 50ms, no unmasked fallback in AI mode; balanced default with stride 2, AI 500ms objective; per-session diagnostic JSON even without mesh, separate UI states, reusable YUV plane buffers, atomic AI selection and output cleanup. No guaranteed recovery from native hangs or unavailable depth; restart scan if needed. Device validation pending.
