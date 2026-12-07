@@ -42,3 +42,6 @@ MediaPipe Tasks Vision 0.10.14 and legacy MagicTouch TFLite bundled at CI build,
 
 ## V0.4.4 Stability
 Photo acquisition prioritized independently of base/AI, including untracked photos explicitly flagged without pose; RGB buffer stride handling; Raw Depth age tolerance 500ms and duplicate rejection, confidence matching tolerance 50ms, no unmasked fallback in AI mode; balanced default with stride 2, AI 500ms objective; per-session diagnostic JSON even without mesh, separate UI states, reusable YUV plane buffers, atomic AI selection and output cleanup. No guaranteed recovery from native hangs or unavailable depth; restart scan if needed. Device validation pending.
+
+## V0.4.5 Hybrid recovery
+Default dense Depth API RGB fusion, AI opt-in before geometry; depth acquisition independent of selection, explicit reticle selection and short-lived last-frame mask preview (not motion compensated). No raw confidence threshold for dense depth; uniform weights. Studio offline rebuild by individual anchored session from JPEG/depth/pose, uses stored depth-to-image mapping in new captures, legacy centered crop approximation only after warning; no AI offline. New files only. Experimental geometry and device validation pending.
